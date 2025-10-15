@@ -1,0 +1,1213 @@
+<!DOCTYPE html>
+<html lang=”pt-BR”>
+<head>
+    <meta charset=”UTF-8”>
+    <meta name=”viewport” content=”width=device-width, initial-scale=1.0”>
+    <title>Jogo da Vida Saudável</title>
+    <style>
+•	{
+            Margin: 0;
+            Padding: 0;
+            Box-sizing: border-box;
+        }
+
+        Body {
+            Font-family: ‘Segoe UI’, Tahoma, Geneva, Verdana, sans-serif;
+            Background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            Min-height: 100%;
+            Display: flex;
+            Justify-content: center;
+            Align-items: center;
+            Padding: 20px;
+            Box-sizing: border-box;
+        }
+
+        .game-container {
+            Background: white;
+            Border-radius: 20px;
+            Box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            Padding: 30px;
+            Max-width: 800px;
+            Width: 100%;
+            Min-height: 600px;
+        }
+
+        .game-header {
+            Text-align: center;
+            Margin-bottom: 30px;
+        }
+
+        .game-title {
+            Font-size: 2.5rem;
+            Color: #2c5aa0;
+            Margin-bottom: 10px;
+            Text-shadow: 2px 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .game-subtitle {
+            Color: #666;
+            Font-size: 1.1rem;
+            Margin-bottom: 20px;
+        }
+
+        .stats-container {
+            Display: grid;
+            Grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            Gap: 15px;
+            Margin-bottom: 30px;
+        }
+
+        .stat-card {
+            Background: linear-gradient(135deg, #f8f9fa, #e9ecef);
+            Padding: 15px;
+            Border-radius: 12px;
+            Text-align: center;
+            Border-left: 4px solid var(--color);
+            Transition: transform 0.3s ease;
+        }
+
+        .stat-card:hover {
+            Transform: translateY(-2px);
+        }
+
+        .stat-card.health { --color: #e53e3e; }
+        .stat-card.happiness { --color: #ffd700; }
+        .stat-card.knowledge { --color: #3182ce; }
+        .stat-card.money { --color: #38ª169; }
+
+        .stat-value {
+            Font-size: 2rem;
+            Font-weight: bold;
+            Color: var(--color);
+            Margin-bottom: 5px;
+        }
+
+        .stat-label {
+            Font-size: 0.9rem;
+            Color: #666;
+            Text-transform: uppercase;
+            Letter-spacing: 1px;
+        }
+
+        .progress-bar {
+            Width: 100%;
+            Height: 8px;
+            Background: #e9ecef;
+            Border-radius: 4px;
+            Margin-top: 8px;
+            Overflow: hidden;
+        }
+
+        .progress-fill {
+            Height: 100%;
+            Background: var(--color);
+            Border-radius: 4px;
+            Transition: width 0.5s ease;
+        }
+
+        .story-section {
+            Background: #f8f9fa;
+            Padding: 25px;
+            Border-radius: 15px;
+            Margin-bottom: 25px;
+            Border-left: 5px solid #2c5aa0;
+        }
+
+        .age-indicator {
+            Display: inline-block;
+            Background: #2c5aa0;
+            Color: white;
+            Padding: 5px 15px;
+            Border-radius: 20px;
+            Font-size: 0.9rem;
+            Font-weight: bold;
+            Margin-bottom: 15px;
+        }
+
+        .story-text {
+            Font-size: 1.1rem;
+            Line-height: 1.6;
+            Color: #333;
+            Margin-bottom: 20px;
+        }
+
+        .choices-container {
+            Display: grid;
+            Gap: 15px;
+        }
+
+        .choice-btn {
+            Background: white;
+            Border: 2px solid #e9ecef;
+            Padding: 20px;
+            Border-radius: 12px;
+            Cursor: pointer;
+            Transition: all 0.3s ease;
+            Text-align: left;
+            Position: relative;
+            Overflow: hidden;
+        }
+
+        .choice-btn:hover {
+            Border-color: #2c5aa0;
+            Transform: translateY(-2px);
+            Box-shadow: 0 5px 15px rgba(44, 90, 160, 0.2);
+        }
+
+        .choice-btn.selected {
+            Border-color: #2c5aa0;
+            Background: #e3f2fd;
+        }
+
+        .choice-title {
+            Font-weight: bold;
+            Color: #2c5aa0;
+            Margin-bottom: 8px;
+            Font-size: 1.1rem;
+        }
+
+        .choice-description {
+            Color: #666;
+            Font-size: 0.95rem;
+            Line-height: 1.4;
+        }
+
+        .choice-effects {
+            Margin-top: 10px;
+            Display: flex;
+            Gap: 10px;
+            Flex-wrap: wrap;
+        }
+
+        .effect {
+            Padding: 3px 8px;
+            Border-radius: 12px;
+            Font-size: 0.8rem;
+            Font-weight: bold;
+        }
+
+        .effect.positive {
+            Background: #d4edda;
+            Color: #155724;
+        }
+
+        .effect.negative {
+            Background: #f8d7da;
+            Color: #721c24;
+        }
+
+        .effect.neutral {
+            Background: #e2e3e5;
+            Color: #383d41;
+        }
+
+        .continue-btn {
+            Background: linear-gradient(135deg, #4caf50, #45ª049);
+            Color: white;
+            Border: none;
+            Padding: 15px 30px;
+            Border-radius: 25px;
+            Font-size: 1.1rem;
+            Font-weight: bold;
+            Cursor: pointer;
+            Margin: 20px auto;
+            Display: block;
+            Transition: all 0.3s ease;
+        }
+
+        .continue-btn:hover {
+            Transform: translateY(-2px);
+            Box-shadow: 0 5px 15px rgba(76, 175, 80, 0.3);
+        }
+
+        .continue-btn:disabled {
+            Background: #ccc;
+            Cursor: not-allowed;
+            Transform: none;
+        }
+
+        .game-over {
+            Text-align: center;
+            Padding: 40px;
+            Background: linear-gradient(135deg, #667eea, #764ba2);
+            Color: white;
+            Border-radius: 15px;
+            Margin-top: 20px;
+        }
+
+        .final-score {
+            Font-size: 3rem;
+            Font-weight: bold;
+            Margin: 20px 0;
+        }
+
+        .restart-btn {
+            Background: white;
+            Color: #2c5aa0;
+            Border: none;
+            Padding: 15px 30px;
+            Border-radius: 25px;
+            Font-size: 1.1rem;
+            Font-weight: bold;
+            Cursor: pointer;
+            Margin-top: 20px;
+            Transition: all 0.3s ease;
+        }
+
+        .restart-btn:hover {
+            Transform: translateY(-2px);
+            Box-shadow: 0 5px 15px rgba(255, 255, 255, 0.3);
+        }
+
+        .achievement {
+            Background: #ffd700;
+            Color: #333;
+            Padding: 10px 20px;
+            Border-radius: 25px;
+            Margin: 10px 0;
+            Font-weight: bold;
+            Display: inline-block;
+        }
+
+        .sus-guide {
+            Max-height: 80vh;
+            Overflow-y: auto;
+            Padding: 20px;
+        }
+
+        .guide-header {
+            Text-align: center;
+            Margin-bottom: 30px;
+            Padding: 20px;
+            Background: linear-gradient(135deg, #2c5aa0, #3d6bb3);
+            Color: white;
+            Border-radius: 15px;
+        }
+
+        .guide-header h1 {
+            Font-size: 2.5rem;
+            Margin-bottom: 10px;
+        }
+
+        .guide-subtitle {
+            Font-size: 1.2rem;
+            Opacity: 0.9;
+        }
+
+        .guide-content {
+            Display: flex;
+            Flex-direction: column;
+            Gap: 25px;
+        }
+
+        .guide-section {
+            Background: #f8f9fa;
+            Padding: 25px;
+            Border-radius: 15px;
+            Border-left: 5px solid #2c5aa0;
+        }
+
+        .guide-section h2 {
+            Color: #2c5aa0;
+            Margin-bottom: 15px;
+            Font-size: 1.5rem;
+        }
+
+        .principles-grid {
+            Display: grid;
+            Grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            Gap: 15px;
+            Margin-top: 15px;
+        }
+
+        .principle-card {
+            Background: white;
+            Padding: 20px;
+            Border-radius: 10px;
+            Text-align: center;
+            Box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .principle-card h3 {
+            Color: #2c5aa0;
+            Margin-bottom: 10px;
+        }
+
+        .attention-levels {
+            Display: grid;
+            Grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            Gap: 20px;
+            Margin-top: 15px;
+        }
+
+        .level-card {
+            Background: white;
+            Padding: 20px;
+            Border-radius: 10px;
+            Box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .level-card.primary { border-left: 5px solid #38ª169; }
+        .level-card.secondary { border-left: 5px solid #3182ce; }
+        .level-card.tertiary { border-left: 5px solid #e53e3e; }
+
+        .level-card h3 {
+            Color: #2c5aa0;
+            Margin-bottom: 10px;
+        }
+
+        .level-card ul {
+            Margin-top: 10px;
+            Padding-left: 20px;
+        }
+
+        .level-card li {
+            Margin-bottom: 5px;
+        }
+
+        .access-steps {
+            Display: grid;
+            Grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            Gap: 20px;
+            Margin-top: 15px;
+        }
+
+        .step {
+            Display: flex;
+            Align-items: flex-start;
+            Gap: 15px;
+            Background: white;
+            Padding: 20px;
+            Border-radius: 10px;
+            Box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .step-number {
+            Background: #2c5aa0;
+            Color: white;
+            Width: 30px;
+            Height: 30px;
+            Border-radius: 50%;
+            Display: flex;
+            Align-items: center;
+            Justify-content: center;
+            Font-weight: bold;
+            Flex-shrink: 0;
+        }
+
+        .step-content h4 {
+            Color: #2c5aa0;
+            Margin-bottom: 5px;
+        }
+
+        .medication-list {
+            Display: grid;
+            Grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            Gap: 20px;
+            Margin-top: 15px;
+        }
+
+        .med-category {
+            Background: white;
+            Padding: 20px;
+            Border-radius: 10px;
+            Box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .med-category h4 {
+            Color: #2c5aa0;
+            Margin-bottom: 10px;
+        }
+
+        .med-category ul {
+            Padding-left: 20px;
+        }
+
+        .contact-grid {
+            Display: grid;
+            Grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            Gap: 15px;
+            Margin-top: 15px;
+        }
+
+        .contact-card {
+            Background: white;
+            Padding: 20px;
+            Border-radius: 10px;
+            Text-align: center;
+            Box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .contact-card h4 {
+            Color: #2c5aa0;
+            Margin-bottom: 10px;
+        }
+
+        .rights-list {
+            Display: grid;
+            Grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            Gap: 10px;
+            Margin-top: 15px;
+        }
+
+        .right-item {
+            Background: white;
+            Padding: 15px;
+            Border-radius: 8px;
+            Box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            Font-weight: 500;
+        }
+
+        .stats-grid {
+            Display: grid;
+            Grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            Gap: 20px;
+            Margin-top: 15px;
+        }
+
+        .stat-item {
+            Background: white;
+            Padding: 20px;
+            Border-radius: 10px;
+            Text-align: center;
+            Box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .stat-number {
+            Font-size: 2rem;
+            Font-weight: bold;
+            Color: #2c5aa0;
+            Margin-bottom: 5px;
+        }
+
+        .stat-label {
+            Color: #666;
+            Font-size: 0.9rem;
+        }
+
+        .guide-footer {
+            Text-align: center;
+            Margin-top: 30px;
+            Padding: 20px;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+
+        @keyframes slideIn {
+            From { transform: translateX(100%); opacity: 0; }
+            To { transform: translateX(0); opacity: 1; }
+        }
+
+        @media (max-width: 768px) {
+            .game-container {
+                Padding: 20px;
+            }
+            
+            .game-title {
+                Font-size: 2rem;
+            }
+            
+            .stats-container {
+                Grid-template-columns: repeat(2, 1fr);
+            }
+            
+            .choice-btn {
+                Padding: 15px;
+            }
+
+            .sus-guide {
+                Max-height: 90vh;
+            }
+
+            .guide-header h1 {
+                Font-size: 2rem;
+            }
+
+            .principles-grid,
+            .attention-levels,
+            .access-steps,
+            .medication-list,
+            .contact-grid {
+                Grid-template-columns: 1fr;
+            }
+
+            .rights-list {
+                Grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class=”game-container”>
+        <div class=”game-header”>
+            <h1 class=”game-title”>🌟 Jogo da Vida Saudável</h1>
+            <p class=”game-subtitle”>Faça escolhas inteligentes para uma vida mais saudável e feliz!</p>
+        </div>
+
+        <div class=”stats-container”>
+            <div class=”stat-card health”>
+                <div class=”stat-value” id=”healthValue”>100</div>
+                <div class=”stat-label”>❤️ Saúde</div>
+                <div class=”progress-bar”>
+                    <div class=”progress-fill” id=”healthBar” style=”width: 100%”></div>
+                </div>
+            </div>
+            <div class=”stat-card happiness”>
+                <div class=”stat-value” id=”happinessValue”>100</div>
+                <div class=”stat-label”>😊 Felicidade</div>
+                <div class=”progress-bar”>
+                    <div class=”progress-fill” id=”happinessBar” style=”width: 100%”></div>
+                </div>
+            </div>
+            <div class=”stat-card knowledge”>
+                <div class=”stat-value” id=”knowledgeValue”>50</div>
+                <div class=”stat-label”>🧠 Conhecimento</div>
+                <div class=”progress-bar”>
+                    <div class=”progress-fill” id=”knowledgeBar” style=”width: 50%”></div>
+                </div>
+            </div>
+            <div class=”stat-card money”>
+                <div class=”stat-value” id=”moneyValue”>1000</div>
+                <div class=”stat-label”>💰 Dinheiro</div>
+                <div class=”progress-bar”>
+                    <div class=”progress-fill” id=”moneyBar” style=”width: 50%”></div>
+                </div>
+            </div>
+        </div>
+
+        <div class=”story-section” id=”storySection”>
+            <div class=”age-indicator” id=”ageIndicator”>👶 5 anos</div>
+            <div class=”story-text” id=”storyText”>
+                Você é uma criança de 5 anos. Seus pais estão decidindo sobre sua alimentação e estilo de vida. Esta é sua primeira escolha importante para uma vida saudável!
+            </div>
+            <div class=”choices-container” id=”choicesContainer”>
+                <!—Escolhas serão inseridas aqui 
+            </div>
+            <button class=”continue-btn” id=”continueBtn” onclick=”nextStage()” disabled>Continuar Jornada</button>
+        </div>
+
+        <div id=”gameOverSection” style=”display: none;”>
+            <!—Seção de fim de jogo 
+        </div>
+    </div>
+
+    <script>
+        Const gameState = {
+            Age: 5,
+            Stage: 0,
+            Health: 100,
+            Happiness: 100,
+            Knowledge: 50,
+            Money: 1000,
+            selectedChoice: null,
+            achievements: []
+        };
+
+        Const lifeStages = [
+            {
+                Age: 5,
+                Title: “👶 Infância”,
+                Story: “Você é uma criança de 5 anos. Seus pais estão decidindo sobre sua alimentação e estilo de vida. Esta é sua primeira escolha importante para uma vida saudável!”,
+                Choices: [
+                    {
+                        Title: “🥗 Alimentação Saudável”,
+                        Description: “Seus pais escolhem dar frutas, verduras e comida caseira todos os dias.”,
+                        Effects: { health: +15, happiness: +5, knowledge: +10 },
+                        Tags: [“positive”, “positive”, “positive”]
+                    },
+                    {
+                        Title: “🍟 Fast Food Frequente”,
+                        Description: “Seus pais optam por comida rápida e processada na maioria das refeições.”,
+                        Effects: { health: -10, happiness: +10, money: -200 },
+                        Tags: [“negative”, “positive”, “negative”]
+                    },
+                    {
+                        Title: “⚖️ Alimentação Mista”,
+                        Description: “Uma combinação equilibrada entre comida saudável e algumas guloseimas.”,
+                        Effects: { health: +5, happiness: +8, knowledge: +5 },
+                        Tags: [“positive”, “positive”, “positive”]
+                    }
+                ]
+            },
+            {
+                Age: 12,
+                Title: “🎒 Pré-adolescência”,
+                Story: “Agora você tem 12 anos e pode fazer algumas escolhas por conta própria. Como você quer passar seu tempo livre?”,
+                Choices: [
+                    {
+                        Title: “⚽ Praticar Esportes”,
+                        Description: “Você se inscreve em um time de futebol e pratica regularmente.”,
+                        Effects: { health: +20, happiness: +15, knowledge: +5, money: -100 },
+                        Tags: [“positive”, “positive”, “positive”, “negative”]
+                    },
+                    {
+                        Title: “🎮 Jogos Eletrônicos”,
+                        Description: “Você prefere passar a maior parte do tempo jogando videogame.”,
+                        Effects: { health: -15, happiness: +10, knowledge: +10 },
+                        Tags: [“negative”, “positive”, “positive”]
+                    },
+                    {
+                        Title: “📚 Estudar e Ler”,
+                        Description: “Você dedica tempo extra aos estudos e leitura de livros interessantes.”,
+                        Effects: { health: +5, happiness: +5, knowledge: +25 },
+                        Tags: [“positive”, “positive”, “positive”]
+                    }
+                ]
+            },
+            {
+                Age: 16,
+                Title: “🎓 Adolescência”,
+                Story: “Aos 16 anos, você enfrenta pressões sociais e precisa tomar decisões importantes sobre seu estilo de vida.”,
+                Choices: [
+                    {
+                        Title: “🚭 Dizer Não às Drogas”,
+                        Description: “Você resiste à pressão dos colegas e evita cigarro, álcool e outras drogas.”,
+                        Effects: { health: +25, happiness: +10, knowledge: +15 },
+                        Tags: [“positive”, “positive”, “positive”]
+                    },
+                    {
+                        Title: “🍺 Experimentar Substâncias”,
+                        Description: “Você cede à pressão social e experimenta cigarro e álcool.”,
+                        Effects: { health: -20, happiness: +5, knowledge: -5, money: -150 },
+                        Tags: [“negative”, “positive”, “negative”, “negative”]
+                    },
+                    {
+                        Title: “🧘 Focar no Bem-estar”,
+                        Description: “Você descobre meditação, yoga e outras práticas de bem-estar mental.”,
+                        Effects: { health: +15, happiness: +20, knowledge: +10 },
+                        Tags: [“positive”, “positive”, “positive”]
+                    }
+                ]
+            },
+            {
+                Age: 22,
+                Title: “🎓 Jovem Adulto”,
+                Story: “Você se formou na faculdade e está começando sua carreira. Como você vai cuidar da sua saúde trabalhando?”,
+                Choices: [
+                    {
+                        Title: “💪 Academia e Rotina”,
+                        Description: “Você se inscreve na academia e mantém uma rotina de exercícios regulares.”,
+                        Effects: { health: +20, happiness: +15, money: -200 },
+                        Tags: [“positive”, “positive”, “negative”]
+                    },
+                    {
+                        Title: “😴 Trabalhar Demais”,
+                        Description: “Você foca apenas no trabalho, negligenciando exercícios e sono adequado.”,
+                        Effects: { health: -15, happiness: -10, knowledge: +10, money: +500 },
+                        Tags: [“negative”, “negative”, “positive”, “positive”]
+                    },
+                    {
+                        Title: “⚖️ Equilíbrio Vida-Trabalho”,
+                        Description: “Você busca um equilíbrio saudável entre carreira e vida pessoal.”,
+                        Effects: { health: +10, happiness: +15, knowledge: +5, money: +200 },
+                        Tags: [“positive”, “positive”, “positive”, “positive”]
+                    }
+                ]
+            },
+            {
+                Age: 30,
+                Title: “👨‍💼 Adulto”,
+                Story: “Aos 30 anos, você tem mais responsabilidades. Como você vai manter sua saúde em meio à correria?”,
+                Choices: [
+                    {
+                        Title: “🏥 Check-ups Regulares”,
+                        Description: “Você faz exames médicos preventivos regularmente e cuida da saúde mental.”,
+                        Effects: { health: +25, happiness: +10, knowledge: +15, money: -300 },
+                        Tags: [“positive”, “positive”, “positive”, “negative”]
+                    },
+                    {
+                        Title: “🤷 Ignorar Sintomas”,
+                        Description: “Você ignora pequenos problemas de saúde por estar sempre ocupado.”,
+                        Effects: { health: -20, happiness: -5, money: +100 },
+                        Tags: [“negative”, “negative”, “positive”]
+                    },
+                    {
+                        Title: “🌱 Estilo de Vida Natural”,
+                        Description: “Você adota uma alimentação orgânica e práticas de vida mais naturais.”,
+                        Effects: { health: +20, happiness: +20, knowledge: +10, money: -250 },
+                        Tags: [“positive”, “positive”, “positive”, “negative”]
+                    }
+                ]
+            },
+            {
+                Age: 45,
+                Title: “👨‍👩‍👧‍👦 Meia-idade”,
+                Story: “Na meia-idade, você percebe que precisa cuidar melhor da saúde. Qual será sua estratégia?”,
+                Choices: [
+                    {
+                        Title: “🏃‍♂️ Mudança Radical”,
+                        Description: “Você muda completamente seu estilo de vida: dieta, exercícios e hábitos.”,
+                        Effects: { health: +30, happiness: +25, knowledge: +20, money: -400 },
+                        Tags: [“positive”, “positive”, “positive”, “negative”]
+                    },
+                    {
+                        Title: “💊 Dependência de Remédios”,
+                        Description: “Você prefere resolver problemas de saúde apenas com medicamentos.”,
+                        Effects: { health: +5, happiness: -10, money: -500 },
+                        Tags: [“positive”, “negative”, “negative”]
+                    },
+                    {
+                        Title: “👥 Apoio da Família”,
+                        Description: “Você envolve a família em atividades saudáveis e mudanças graduais.”,
+                        Effects: { health: +20, happiness: +30, knowledge: +15, money: -200 },
+                        Tags: [“positive”, “positive”, “positive”, “negative”]
+                    }
+                ]
+            },
+            {
+                Age: 65,
+                Title: “👴 Terceira Idade”,
+                Story: “Chegando aos 65 anos, você reflete sobre suas escolhas de vida. Como você quer viver esta nova fase?”,
+                Choices: [
+                    {
+                        Title: “🌟 Envelhecimento Ativo”,
+                        Description: “Você se mantém ativo, pratica exercícios leves e participa de atividades sociais.”,
+                        Effects: { health: +15, happiness: +25, knowledge: +10 },
+                        Tags: [“positive”, “positive”, “positive”]
+                    },
+                    {
+                        Title: “📺 Vida Sedentária”,
+                        Description: “Você prefere uma vida mais tranquila, assistindo TV e descansando.”,
+                        Effects: { health: -10, happiness: +5, money: +100 },
+                        Tags: [“negative”, “positive”, “positive”]
+                    },
+                    {
+                        Title: “🎓 Aprender Sempre”,
+                        Description: “Você se dedica a aprender coisas novas e compartilhar conhecimento.”,
+                        Effects: { health: +10, happiness: +20, knowledge: +30 },
+                        Tags: [“positive”, “positive”, “positive”]
+                    }
+                ]
+            }
+        ];
+
+        Function updateStats() {
+            // Limitar valores entre 0 e 200
+            gameState.health = Math.max(0, Math.min(200, gameState.health));
+            gameState.happiness = Math.max(0, Math.min(200, gameState.happiness));
+            gameState.knowledge = Math.max(0, Math.min(200, gameState.knowledge));
+            gameState.money = Math.max(0, gameState.money);
+
+            // Atualizar display
+            Document.getElementById(‘healthValue’).textContent = gameState.health;
+            Document.getElementById(‘happinessValue’).textContent = gameState.happiness;
+            Document.getElementById(‘knowledgeValue’).textContent = gameState.knowledge;
+            Document.getElementById(‘moneyValue’).textContent = gameState.money;
+
+            // Atualizar barras de progresso
+            Document.getElementById(‘healthBar’).style.width = `${(gameState.health / 200) * 100}%`;
+            Document.getElementById(‘happinessBar’).style.width = `${(gameState.happiness / 200) * 100}%`;
+            Document.getElementById(‘knowledgeBar’).style.width = `${(gameState.knowledge / 200) * 100}%`;
+            Document.getElementById(‘moneyBar’).style.width = `${Math.min((gameState.money / 2000) * 100, 100)}%`;
+        }
+
+        Function displayStage() {
+            If (gameState.stage >= lifeStages.length) {
+                endGame();
+                return;
+            }
+
+            Const stage = lifeStages[gameState.stage];
+            gameState.age = stage.age;
+
+            document.getElementById(‘ageIndicator’).textContent = `${getAgeEmoji(stage.age)} ${stage.age} anos`;
+            document.getElementById(‘storyText’).textContent = stage.story;
+
+            const choicesContainer = document.getElementById(‘choicesContainer’);
+            choicesContainer.innerHTML = ‘’;
+
+            stage.choices.forEach((choice, index) => {
+                const choiceElement = document.createElement(‘div’);
+                choiceElement.className = ‘choice-btn’;
+                choiceElement.onclick = () => selectChoice(index);
+
+                const effectsHtml = Object.entries(choice.effects).map((effect, i) => {
+                    const [stat, value] = effect;
+                    const tag = choice.tags[i];
+                    const symbol = value > 0 ? ‘+’ : ‘’;
+                    const statEmoji = getStatEmoji(stat);
+                    return `<span class=”effect ${tag}”>${statEmoji} ${symbol}${value}</span>`;
+                }).join(‘’);
+
+                choiceElement.innerHTML = `
+                    <div class=”choice-title”>${choice.title}</div>
+                    <div class=”choice-description”>${choice.description}</div>
+                    <div class=”choice-effects”>${effectsHtml}</div>
+                `;
+
+                choicesContainer.appendChild(choiceElement);
+            });
+
+            Document.getElementById(‘continueBtn’).disabled = true;
+            gameState.selectedChoice = null;
+        }
+
+        Function selectChoice(choiceIndex) {
+            // Remover seleção anterior
+            Document.querySelectorAll(‘.choice-btn’).forEach(btn => {
+                Btn.classList.remove(‘selected’);
+            });
+
+            // Selecionar nova escolha
+            Document.querySelectorAll(‘.choice-btn’)[choiceIndex].classList.add(‘selected’);
+            gameState.selectedChoice = choiceIndex;
+            document.getElementById(‘continueBtn’).disabled = false;
+        }
+
+        Function nextStage() {
+            If (gameState.selectedChoice === null) return;
+
+            Const stage = lifeStages[gameState.stage];
+            Const choice = stage.choices[gameState.selectedChoice];
+
+            // Aplicar efeitos da escolha
+            Object.entries(choice.effects).forEach(([stat, value]) => {
+                gameState[stat] += value;
+            });
+
+            updateStats();
+            checkAchievements();
+
+            // Verificar se o jogo deve terminar
+            If (gameState.health <= 0) {
+                endGame(“Infelizmente, sua saúde chegou ao limite. O jogo terminou mais cedo.”);
+                return;
+            }
+
+            gameState.stage++;
+            
+            setTimeout(() => {
+                displayStage();
+            }, 1000);
+        }
+
+        Function checkAchievements() {
+            Const achievements = [];
+            
+            If (gameState.health >= 150 && !gameState.achievements.includes(‘health_master’)) {
+                Achievements.push({ name: ‘health_master’, title: ‘🏆 Mestre da Saúde’, description: ‘Manteve a saúde acima de 150 pontos!’ });
+            }
+            
+            If (gameState.happiness >= 150 && !gameState.achievements.includes(‘happiness_guru’)) {
+                Achievements.push({ name: ‘happiness_guru’, title: ‘😊 Guru da Felicidade’, description: ‘Alcançou mais de 150 pontos de felicidade!’ });
+            }
+            
+            If (gameState.knowledge >= 150 && !gameState.achievements.includes(‘knowledge_seeker’)) {
+                Achievements.push({ name: ‘knowledge_seeker’, title: ‘🧠 Buscador do Conhecimento’, description: ‘Acumulou mais de 150 pontos de conhecimento!’ });
+            }
+
+            Achievements.forEach(achievement => {
+                gameState.achievements.push(achievement.name);
+                showAchievement(achievement);
+            });
+        }
+
+        Function showAchievement(achievement) {
+            Const notification = document.createElement(‘div’);
+            Notification.className = ‘achievement’;
+            Notification.innerHTML = `${achievement.title}<br><small>${achievement.description}</small>`;
+            Notification.style.cssText = `
+                Position: fixed;
+                Top: 20px;
+                Right: 20px;
+                z-index: 1000;
+                animation: slideIn 0.5s ease;
+            `;
+            
+            Document.body.appendChild(notification);
+            
+            setTimeout(() => {
+                notification.remove();
+            }, 4000);
+        }
+
+        Function endGame(customMessage = null) {
+            Const totalScore = gameState.health + gameState.happiness + gameState.knowledge + Math.floor(gameState.money / 10);
+            
+            Let message = customMessage || “Parabéns! Você completou sua jornada da vida saudável!”;
+            Let scoreMessage = “”;
+            
+            If (totalScore >= 600) {
+                scoreMessage = “🌟 Excelente! Você viveu uma vida extraordinariamente saudável e feliz!”;
+            } else if (totalScore >= 400) {
+                scoreMessage = “👍 Muito bom! Você fez escolhas sábias e teve uma vida equilibrada!”;
+            } else if (totalScore >= 200) {
+                scoreMessage = “😊 Bom trabalho! Sua vida teve altos e baixos, mas você se saiu bem!”;
+            } else {
+                scoreMessage = “💪 Não desista! Toda jornada é uma oportunidade de aprendizado!”;
+            }
+
+            Const gameOverHtml = `
+                <div class=”game-over”>
+                    <h2>🎯 Fim da Jornada</h2>
+                    <p>${message}</p>
+                    <div class=”final-score”>${totalScore}</div>
+                    <p><strong>Pontuação Final</strong></p>
+                    <p>${scoreMessage}</p>
+                    <div style=”margin: 20px 0;”>
+                        <p>❤️ Saúde: ${gameState.health} pontos</p>
+                        <p>😊 Felicidade: ${gameState.happiness} pontos</p>
+                        <p>🧠 Conhecimento: ${gameState.knowledge} pontos</p>
+                        <p>💰 Dinheiro: R$ ${gameState.money}</p>
+                    </div>
+                    ${gameState.achievements.length > 0 ? `<p><strong>🏆 Conquistas Desbloqueadas: ${gameState.achievements.length}</strong></p>` : ‘’}
+                    <div style=”margin: 20px 0;”>
+                        <div class=”achievement” style=”position: relative; animation: pulse 2s infinite;”>
+                            🎉 PARABÉNS! Você desbloqueou o Guia Completo do SUS! 🎉
+                        </div>
+                    </div>
+                    <button class=”restart-btn” onclick=”showSUSGuide()” style=”background: #2c5aa0; margin-right: 10px;”>📚 Ver Guia do SUS</button>
+                    <button class=”restart-btn” onclick=”restartGame()”>🔄 Jogar Novamente</button>
+                </div>
+            `;
+
+            Document.getElementById(‘storySection’).style.display = ‘none’;
+            Document.getElementById(‘gameOverSection’).innerHTML = gameOverHtml;
+            Document.getElementById(‘gameOverSection’).style.display = ‘block’;
+        }
+
+        Function showSUSGuide() {
+            Const susGuideHtml = `
+                <div class=”sus-guide”>
+                    <div class=”guide-header”>
+                        <h1>🏥 Guia Completo do SUS</h1>
+                        <p class=”guide-subtitle”>Sistema Único de Saúde – Seu direito à saúde garantido!</p>
+                    </div>
+
+                    <div class=”guide-content”>
+                        <div class=”guide-section”>
+                            <h2>🎯 O que é o SUS?</h2>
+                            <p>O Sistema Único de Saúde (SUS) é um dos maiores sistemas públicos de saúde do mundo. Criado pela Constituição de 1988, garante acesso integral, universal e gratuito para toda a população brasileira.</p>
+                        </div>
+
+                        <div class=”guide-section”>
+                            <h2>📋 Princípios Fundamentais</h2>
+                            <div class=”principles-grid”>
+                                <div class=”principle-card”>
+                                    <h3>🌍 Universalidade</h3>
+                                    <p>Saúde é direito de todos, sem discriminação</p>
+                                </div>
+                                <div class=”principle-card”>
+                                    <h3>⚖️ Equidade</h3>
+                                    <p>Tratamento igual para necessidades iguais</p>
+                                </div>
+                                <div class=”principle-card”>
+                                    <h3>🔗 Integralidade</h3>
+                                    <p>Atenção completa: prevenção, tratamento e reabilitação</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class=”guide-section”>
+                            <h2>🏢 Níveis de Atenção</h2>
+                            <div class=”attention-levels”>
+                                <div class=”level-card primary”>
+                                    <h3>🏥 Atenção Primária</h3>
+                                    <p><strong>Unidades Básicas de Saúde (UBS)</strong></p>
+                                    <ul>
+                                        <li>Consultas médicas e de enfermagem</li>
+                                        <li>Vacinação</li>
+                                        <li>Pré-natal</li>
+                                        <li>Prevenção e promoção da saúde</li>
+                                        <li>Programa Saúde da Família</li>
+                                    </ul>
+                                </div>
+                                <div class=”level-card secondary”>
+                                    <h3>🚑 Atenção Secundária</h3>
+                                    <p><strong>Especialidades e Urgências</strong></p>
+                                    <ul>
+                                        <li>Consultas especializadas</li>
+                                        <li>UPA (Unidade de Pronto Atendimento)</li>
+                                        <li>Exames diagnósticos</li>
+                                        <li>Pequenas cirurgias</li>
+                                        <li>CAPS (Centro de Atenção Psicossocial)</li>
+                                    </ul>
+                                </div>
+                                <div class=”level-card tertiary”>
+                                    <h3>🏥 Atenção Terciária</h3>
+                                    <p><strong>Alta Complexidade</strong></p>
+                                    <ul>
+                                        <li>Hospitais especializados</li>
+                                        <li>Cirurgias complexas</li>
+                                        <li>Transplantes</li>
+                                        <li>Tratamento de câncer</li>
+                                        <li>UTI e emergências</li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class=”guide-section”>
+                            <h2>📱 Como Acessar o SUS</h2>
+                            <div class=”access-steps”>
+                                <div class=”step”>
+                                    <div class=”step-number”>1</div>
+                                    <div class=”step-content”>
+                                        <h4>📄 Documentação</h4>
+                                        <p>Tenha em mãos: CPF, RG e comprovante de residência</p>
+                                    </div>
+                                </div>
+                                <div class=”step”>
+                                    <div class=”step-number”>2</div>
+                                    <div class=”step-content”>
+                                        <h4>🏥 Procure a UBS</h4>
+                                        <p>Vá à Unidade Básica de Saúde mais próxima da sua casa</p>
+                                    </div>
+                                </div>
+                                <div class=”step”>
+                                    <div class=”step-number”>3</div>
+                                    <div class=”step-content”>
+                                        <h4>📋 Cadastro</h4>
+                                        <p>Faça seu cadastro no sistema e retire o Cartão SUS</p>
+                                    </div>
+                                </div>
+                                <div class=”step”>
+                                    <div class=”step-number”>4</div>
+                                    <div class=”step-content”>
+                                        <h4>🩺 Atendimento</h4>
+                                        <p>Agende consultas e exames conforme sua necessidade</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class=”guide-section”>
+                            <h2>💊 Farmácia Popular</h2>
+                            <p>O programa Farmácia Popular oferece medicamentos gratuitos ou com desconto para:</p>
+                            <div class=”medication-list”>
+                                <div class=”med-category”>
+                                    <h4>🆓 Gratuitos</h4>
+                                    <ul>
+                                        <li>Hipertensão</li>
+                                        <li>Diabetes</li>
+                                        <li>Asma</li>
+                                        <li>Anticoncepcionais</li>
+                                    </ul>
+                                </div>
+                                <div class=”med-category”>
+                                    <h4>💰 Com Desconto (até 90%)</h4>
+                                    <ul>
+                                        <li>Medicamentos genéricos</li>
+                                        <li>Fraldas geriátricas</li>
+                                        <li>Absorventes</li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class=”guide-section”>
+                            <h2>📞 Canais de Atendimento</h2>
+                            <div class=”contact-grid”>
+                                <div class=”contact-card”>
+                                    <h4>📱 Aplicativo SUS</h4>
+                                    <p>Conecte SUS – Acesse seu histórico médico</p>
+                                </div>
+                                <div class=”contact-card”>
+                                    <h4>☎️ Disque Saúde</h4>
+                                    <p>136 – Informações 24h</p>
+                                </div>
+                                <div class=”contact-card”>
+                                    <h4>🌐 Portal da Saúde</h4>
+                                    <p>saude.gov.br</p>
+                                </div>
+                                <div class=”contact-card”>
+                                    <h4>🚨 Emergência</h4>
+                                    <p>192 (SAMU) – 193 (Bombeiros)</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class=”guide-section”>
+                            <h2>⚖️ Seus Direitos</h2>
+                            <div class=”rights-list”>
+                                <div class=”right-item”>✅ Atendimento gratuito e universal</div>
+                                <div class=”right-item”>✅ Informações claras sobre seu estado de saúde</div>
+                                <div class=”right-item”>✅ Sigilo médico garantido</div>
+                                <div class=”right-item”>✅ Acompanhante durante internação (quando necessário)</div>
+                                <div class=”right-item”>✅ Segunda opinião médica</div>
+                                <div class=”right-item”>✅ Acesso aos seus prontuários médicos</div>
+                            </div>
+                        </div>
+
+                        <div class=”guide-section”>
+                            <h2>📊 SUS em Números</h2>
+                            <div class=”stats-grid”>
+                                <div class=”stat-item”>
+                                    <div class=”stat-number”>214 milhões</div>
+                                    <div class=”stat-label”>Brasileiros atendidos</div>
+                                </div>
+                                <div class=”stat-item”>
+                                    <div class=”stat-number”>63%</div>
+                                    <div class=”stat-label”>Dependem exclusivamente do SUS</div>
+                                </div>
+                                <div class=”stat-item”>
+                                    <div class=”stat-number”>95%</div>
+                                    <div class=”stat-label”>Dos transplantes são pelo SUS</div>
+                                </div>
+                                <div class=”stat-item”>
+                                    <div class=”stat-number”>3º lugar</div>
+                                    <div class=”stat-label”>Maior sistema público do mundo</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class=”guide-footer”>
+                        <button class=”restart-btn” onclick=”backToGame()”>🎮 Voltar ao Jogo</button>
+                        <button class=”restart-btn” onclick=”restartGame()” style=”background: #38ª169;”>🔄 Novo Jogo</button>
+                    </div>
+                </div>
+            `;
+
+            Document.getElementById(‘gameOverSection’).innerHTML = susGuideHtml;
+        }
+
+        Function backToGame() {
+            endGame();
+        }
+
+        Function restartGame() {
+            gameState.age = 5;
+            gameState.stage = 0;
+            gameState.health = 100;
+            gameState.happiness = 100;
+            gameState.knowledge = 50;
+            gameState.money = 1000;
+            gameState.selectedChoice = null;
+            gameState.achievements = [];
+
+            document.getElementById(‘storySection’).style.display = ‘block’;
+            document.getElementById(‘gameOverSection’).style.display = ‘none’;
+
+            updateStats();
+            displayStage();
+        }
+
+        Function getAgeEmoji(age) {
+            If (age <= 12) return ‘👶’;
+            If (age <= 18) return ‘🧒’;
+            If (age <= 30) return ‘👨’;
+            If (age <= 50) return ‘👨‍💼’;
+            Return ‘👴’;
+        }
+
+        Function getStatEmoji(stat) {
+            Const emojis = {
+                Health: ‘❤️’,
+                Happiness: ‘😊’,
+                Knowledge: ‘🧠’,
+                Money: ‘💰’
+            };
+            Return emojis[stat] || ‘’;
+        }
+
+        // Inicializar jogo
+        updateStats();
+        displayStage();
+    </script>
+<script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement(‘script’);d.innerHTML=”window.__CF$cv$params={r:’98efa45ee637af05’,t:’MTc2MDUzNDcyMi4wMDAwMDA=’};var a=document.createElement(‘script’);a.nonce=’’;a.src=’/cdn-cgi/challenge-platform/scripts/jsd/main.js’;document.getElementsByTagName(‘head’)[0].appendChild(a);”;b.getElementsByTagName(‘head’)[0].appendChild(d)}}if(document.body){var a=document.createElement(‘iframe’);a.height=1;a.width=1;a.style.position=’absolute’;a.style.top=0;a.style.left=0;a.style.border=’none’;a.style.visibility=’hidden’;document.body.appendChild(a);if(‘loading’!==document.readyState)c();else if(window.addEventListener)document.addEventListener(‘DOMContentLoaded’,c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);’loading’!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
